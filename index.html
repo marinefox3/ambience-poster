@@ -275,6 +275,34 @@
   .icon-btn:active { transform: scale(0.97); }
   .icon-btn:disabled { opacity: 0.38; pointer-events: none; }
 
+  .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-left: 26px;
+    margin-top: -2px;
+    margin-bottom: 4px;
+  }
+  .preset-chip {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 100ms ease;
+  }
+  .preset-chip:active { transform: scale(0.96); }
+  .preset-chip.active {
+    background: rgba(168, 85, 247, 0.24);
+    border-color: rgba(192, 132, 252, 0.75);
+    color: #f3e8ff;
+    font-weight: 600;
+  }
+
   .actions {
     display: grid;
     grid-template-columns: 1fr 1.35fr;
@@ -410,15 +438,30 @@
         <label class="credit-label" for="lyricsInput">LYRICS BY</label>
         <input type="text" class="credit-field" id="lyricsInput" placeholder="이름 입력 (한글/영문)">
       </div>
+      <div class="preset-chips" data-target="lyricsInput" data-chk="chkLyrics" data-key="lyrics_by" data-chk-key="use_lyrics">
+        <button type="button" class="preset-chip" data-name="hanjo(LUCKSMITH)">hanjo(LUCKSMITH)</button>
+        <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
+        <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
+      </div>
       <div class="credit-row" id="rowComposed">
         <input type="checkbox" class="credit-toggle" id="chkComposed" checked>
         <label class="credit-label" for="composedInput">COMPOSED BY</label>
         <input type="text" class="credit-field" id="composedInput" placeholder="이름 입력 (한글/영문)">
       </div>
+      <div class="preset-chips" data-target="composedInput" data-chk="chkComposed" data-key="composed_by" data-chk-key="use_composed">
+        <button type="button" class="preset-chip" data-name="hanjo(LUCKSMITH)">hanjo(LUCKSMITH)</button>
+        <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
+        <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
+      </div>
       <div class="credit-row" id="rowArranged">
         <input type="checkbox" class="credit-toggle" id="chkArranged" checked>
         <label class="credit-label" for="arrangedInput">ARRANGED BY</label>
         <input type="text" class="credit-field" id="arrangedInput" placeholder="이름 입력 (한글/영문)">
+      </div>
+      <div class="preset-chips" data-target="arrangedInput" data-chk="chkArranged" data-key="arranged_by" data-chk-key="use_arranged">
+        <button type="button" class="preset-chip" data-name="hanjo(LUCKSMITH)">hanjo(LUCKSMITH)</button>
+        <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
+        <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
       </div>
     </div>
 
@@ -658,6 +701,44 @@ resetPanYBtn.addEventListener("click", () => {
   draw();
 });
 
+function syncPresetChips() {
+  document.querySelectorAll(".preset-chips").forEach((group) => {
+    const input = document.getElementById(group.dataset.target);
+    const items = input.value.split(",").map((s) => s.trim()).filter(Boolean);
+    group.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.classList.toggle("active", items.includes(chip.dataset.name));
+    });
+  });
+}
+
+document.querySelectorAll(".preset-chips").forEach((group) => {
+  const input = document.getElementById(group.dataset.target);
+  const chk = document.getElementById(group.dataset.chk);
+  const storageKey = group.dataset.key;
+  const chkKey = group.dataset.chkKey;
+  group.querySelectorAll(".preset-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const name = chip.dataset.name;
+      const items = input.value.split(",").map((s) => s.trim()).filter(Boolean);
+      const idx = items.indexOf(name);
+      if (idx >= 0) {
+        items.splice(idx, 1);
+      } else {
+        items.push(name);
+        if (!chk.checked) {
+          chk.checked = true;
+          localStorage.setItem(chkKey, "1");
+          syncRowStates();
+        }
+      }
+      input.value = items.join(", ");
+      localStorage.setItem(storageKey, input.value);
+      syncPresetChips();
+      draw();
+    });
+  });
+});
+
 [
   [titleInput, "poster_title"],
   [lyricsInput, "lyrics_by"],
@@ -666,9 +747,12 @@ resetPanYBtn.addEventListener("click", () => {
 ].forEach(([el, key]) => {
   el.addEventListener("input", () => {
     localStorage.setItem(key, el.value);
+    syncPresetChips();
     draw();
   });
 });
+
+syncPresetChips();
 
 [
   [chkLyrics, "use_lyrics"],
