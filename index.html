@@ -689,18 +689,60 @@ function draw() {
   ctx.font = "20px PretendardLight, Pretendard, sans-serif";
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  creditDefs.forEach((item, idx) => {
-    const cy = 1190 + idx * 33;
-    // Draw label with clean subtle letter spacing
+  const valX = 398;
+  const maxValW = 864 - valX;
+  let cy = 1190;
+
+  function wrapCreditLines(text) {
+    if (!text) return [];
+    const tokens = text.split(/(,\s*|\s+)/);
+    const lines = [];
+    let line = "";
+    for (const tok of tokens) {
+      if (!tok) continue;
+      const candidate = line ? line + tok : tok.trimStart();
+      if (ctx.measureText(candidate).width <= maxValW) {
+        line = candidate;
+      } else {
+        if (line.trim()) lines.push(line.trimEnd());
+        const cleanTok = tok.trimStart();
+        if (ctx.measureText(cleanTok).width <= maxValW) {
+          line = cleanTok;
+        } else {
+          // Character-level fallback for very long single token
+          let chunk = "";
+          for (const ch of cleanTok) {
+            if (ctx.measureText(chunk + ch).width > maxValW && chunk) {
+              lines.push(chunk);
+              chunk = ch;
+            } else {
+              chunk += ch;
+            }
+          }
+          line = chunk;
+        }
+      }
+    }
+    if (line.trim()) lines.push(line.trimEnd());
+    return lines;
+  }
+
+  creditDefs.forEach((item) => {
     ctx.fillStyle = "rgba(198, 168, 242, 0.93)";
     let lx = 216;
     for (const ch of item.label) {
       ctx.fillText(ch, lx, cy);
       lx += ctx.measureText(ch).width + 1.2;
     }
-    if (item.val) {
+    const valLines = wrapCreditLines(item.val);
+    if (valLines.length > 0) {
       ctx.fillStyle = "rgba(222, 202, 252, 0.96)";
-      ctx.fillText(item.val, 398, cy);
+      valLines.forEach((ln, lineIdx) => {
+        ctx.fillText(ln, valX, cy + lineIdx * 26);
+      });
+      cy += (valLines.length - 1) * 26 + 34;
+    } else {
+      cy += 34;
     }
   });
   ctx.restore();
