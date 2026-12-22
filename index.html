@@ -430,8 +430,12 @@
 
     <div class="credit-inputs">
       <div class="credit-row">
+        <label class="credit-label" for="subtitleInput">SUBTITLE</label>
+        <input type="text" class="credit-field" id="subtitleInput" placeholder="서브타이틀 (예: NETFLIX ORIGINAL)">
+      </div>
+      <div class="credit-row">
         <label class="credit-label" for="titleInput">TITLE</label>
-        <input type="text" class="credit-field" id="titleInput" placeholder="작품 제목 (예: NETFLIX 흑백요리사)">
+        <input type="text" class="credit-field" id="titleInput" placeholder="작품 제목 (예: 흑백요리사)">
       </div>
       <div class="credit-row" id="rowLyrics">
         <input type="checkbox" class="credit-toggle" id="chkLyrics" checked>
@@ -539,6 +543,7 @@ const panYSlider = document.getElementById("panYSlider");
 const resetZoomBtn = document.getElementById("resetZoomBtn");
 const resetPanXBtn = document.getElementById("resetPanXBtn");
 const resetPanYBtn = document.getElementById("resetPanYBtn");
+const subtitleInput = document.getElementById("subtitleInput");
 const titleInput = document.getElementById("titleInput");
 const lyricsInput = document.getElementById("lyricsInput");
 const composedInput = document.getElementById("composedInput");
@@ -559,7 +564,8 @@ const rowMixed = document.getElementById("rowMixed");
 const rowMastered = document.getElementById("rowMastered");
 const rowGuitar = document.getElementById("rowGuitar");
 
-// Restore saved title, toggles, and credit names
+// Restore saved subtitle, title, toggles, and credit names
+subtitleInput.value = localStorage.getItem("poster_subtitle") ?? "";
 titleInput.value = localStorage.getItem("poster_title") ?? "NETFLIX 흑백요리사";
 lyricsInput.value = localStorage.getItem("lyrics_by") || "";
 composedInput.value = localStorage.getItem("composed_by") || "";
@@ -711,16 +717,22 @@ function draw() {
     ctx.drawImage(frameImg, 0, 0, W, H);
   }
 
-  // Draw dynamic title (44px) above playback bar
+  // Draw optional subtitle (20px, same size & color as credits) and dynamic title (44px) above playback bar
+  const subtitleText = subtitleInput.value.trim();
+  if (subtitleText) {
+    ctx.save();
+    ctx.font = "20px PretendardLight, Pretendard, sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(198, 168, 242, 0.93)";
+    ctx.fillText(subtitleText, 216, 992);
+    ctx.restore();
+  }
+
   const titleText = titleInput.value.trim();
   if (titleText) {
     ctx.save();
     const tx = 216, ty = 1018;
-    ctx.fillStyle = "rgba(110, 240, 228, 0.92)";
-    ctx.beginPath();
-    ctx.roundRect(tx - 16, ty + 6, 4, 40, 2);
-    ctx.fill();
-
     ctx.font = "600 44px Pretendard, system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "top";
@@ -926,6 +938,7 @@ document.querySelectorAll(".preset-chips").forEach((group) => {
 });
 
 [
+  [subtitleInput, "poster_subtitle"],
   [titleInput, "poster_title"],
   [lyricsInput, "lyrics_by"],
   [composedInput, "composed_by"],
