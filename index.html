@@ -463,6 +463,36 @@
         <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
         <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
       </div>
+      <div class="credit-row" id="rowMixed">
+        <input type="checkbox" class="credit-toggle" id="chkMixed">
+        <label class="credit-label" for="mixedInput">Mixed by</label>
+        <input type="text" class="credit-field" id="mixedInput" placeholder="이름 입력 (한글/영문)">
+      </div>
+      <div class="preset-chips" data-target="mixedInput" data-chk="chkMixed" data-key="mixed_by" data-chk-key="use_mixed">
+        <button type="button" class="preset-chip" data-name="hanjo(LUCKSMITH)">hanjo(LUCKSMITH)</button>
+        <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
+        <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
+      </div>
+      <div class="credit-row" id="rowMastered">
+        <input type="checkbox" class="credit-toggle" id="chkMastered">
+        <label class="credit-label" for="masteredInput">Mastered by</label>
+        <input type="text" class="credit-field" id="masteredInput" placeholder="이름 입력 (한글/영문)">
+      </div>
+      <div class="preset-chips" data-target="masteredInput" data-chk="chkMastered" data-key="mastered_by" data-chk-key="use_mastered">
+        <button type="button" class="preset-chip" data-name="hanjo(LUCKSMITH)">hanjo(LUCKSMITH)</button>
+        <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
+        <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
+      </div>
+      <div class="credit-row" id="rowGuitar">
+        <input type="checkbox" class="credit-toggle" id="chkGuitar">
+        <label class="credit-label" for="guitarInput">Guitar by</label>
+        <input type="text" class="credit-field" id="guitarInput" placeholder="이름 입력 (한글/영문)">
+      </div>
+      <div class="preset-chips" data-target="guitarInput" data-chk="chkGuitar" data-key="guitar_by" data-chk-key="use_guitar">
+        <button type="button" class="preset-chip" data-name="hanjo(LUCKSMITH)">hanjo(LUCKSMITH)</button>
+        <button type="button" class="preset-chip" data-name="이상원(AMBIENCE)">이상원(AMBIENCE)</button>
+        <button type="button" class="preset-chip" data-name="송윤아(AMBIENCE)">송윤아(AMBIENCE)</button>
+      </div>
     </div>
 
     <div class="actions">
@@ -513,29 +543,50 @@ const titleInput = document.getElementById("titleInput");
 const lyricsInput = document.getElementById("lyricsInput");
 const composedInput = document.getElementById("composedInput");
 const arrangedInput = document.getElementById("arrangedInput");
+const mixedInput = document.getElementById("mixedInput");
+const masteredInput = document.getElementById("masteredInput");
+const guitarInput = document.getElementById("guitarInput");
 const chkLyrics = document.getElementById("chkLyrics");
 const chkComposed = document.getElementById("chkComposed");
 const chkArranged = document.getElementById("chkArranged");
+const chkMixed = document.getElementById("chkMixed");
+const chkMastered = document.getElementById("chkMastered");
+const chkGuitar = document.getElementById("chkGuitar");
 const rowLyrics = document.getElementById("rowLyrics");
 const rowComposed = document.getElementById("rowComposed");
 const rowArranged = document.getElementById("rowArranged");
+const rowMixed = document.getElementById("rowMixed");
+const rowMastered = document.getElementById("rowMastered");
+const rowGuitar = document.getElementById("rowGuitar");
 
 // Restore saved title, toggles, and credit names
 titleInput.value = localStorage.getItem("poster_title") ?? "NETFLIX 흑백요리사";
 lyricsInput.value = localStorage.getItem("lyrics_by") || "";
 composedInput.value = localStorage.getItem("composed_by") || "";
 arrangedInput.value = localStorage.getItem("arranged_by") || "";
+mixedInput.value = localStorage.getItem("mixed_by") || "";
+masteredInput.value = localStorage.getItem("mastered_by") || "";
+guitarInput.value = localStorage.getItem("guitar_by") || "";
 chkLyrics.checked = localStorage.getItem("use_lyrics") !== "0";
 chkComposed.checked = localStorage.getItem("use_composed") !== "0";
 chkArranged.checked = localStorage.getItem("use_arranged") !== "0";
+chkMixed.checked = localStorage.getItem("use_mixed") === "1";
+chkMastered.checked = localStorage.getItem("use_mastered") === "1";
+chkGuitar.checked = localStorage.getItem("use_guitar") === "1";
 
 function syncRowStates() {
   rowLyrics.classList.toggle("off", !chkLyrics.checked);
   rowComposed.classList.toggle("off", !chkComposed.checked);
   rowArranged.classList.toggle("off", !chkArranged.checked);
+  rowMixed.classList.toggle("off", !chkMixed.checked);
+  rowMastered.classList.toggle("off", !chkMastered.checked);
+  rowGuitar.classList.toggle("off", !chkGuitar.checked);
   lyricsInput.disabled = !chkLyrics.checked;
   composedInput.disabled = !chkComposed.checked;
   arrangedInput.disabled = !chkArranged.checked;
+  mixedInput.disabled = !chkMixed.checked;
+  masteredInput.disabled = !chkMastered.checked;
+  guitarInput.disabled = !chkGuitar.checked;
 }
 syncRowStates();
 const statusBar = document.getElementById("statusBar");
@@ -682,7 +733,10 @@ function draw() {
   const creditDefs = [
     { on: chkLyrics.checked, label: "Lyrics by", val: lyricsInput.value.trim() },
     { on: chkComposed.checked, label: "Composed by", val: composedInput.value.trim() },
-    { on: chkArranged.checked, label: "Arranged by", val: arrangedInput.value.trim() }
+    { on: chkArranged.checked, label: "Arranged by", val: arrangedInput.value.trim() },
+    { on: chkMixed.checked, label: "Mixed by", val: mixedInput.value.trim() },
+    { on: chkMastered.checked, label: "Mastered by", val: masteredInput.value.trim() },
+    { on: chkGuitar.checked, label: "Guitar by", val: guitarInput.value.trim() }
   ].filter(c => c.on);
 
   ctx.save();
@@ -691,7 +745,6 @@ function draw() {
   ctx.textBaseline = "top";
   const valX = 398;
   const maxValW = 924 - valX;
-  let cy = 1190;
 
   function wrapCreditLines(text) {
     if (!text) return [];
@@ -727,22 +780,30 @@ function draw() {
     return lines;
   }
 
-  creditDefs.forEach((item) => {
+  const preparedCredits = creditDefs.map((item) => ({
+    label: item.label,
+    valLines: wrapCreditLines(item.val)
+  }));
+  const totalLines = preparedCredits.reduce((acc, c) => acc + Math.max(1, c.valLines.length), 0);
+  let cy = totalLines >= 5 ? 1168 : (totalLines === 4 ? 1180 : 1190);
+  const rowStep = totalLines >= 5 ? 28 : (totalLines === 4 ? 32 : 34);
+  const wrapStep = totalLines >= 5 ? 24 : 26;
+
+  preparedCredits.forEach((item) => {
     ctx.fillStyle = "rgba(198, 168, 242, 0.93)";
     let lx = 216;
     for (const ch of item.label) {
       ctx.fillText(ch, lx, cy);
       lx += ctx.measureText(ch).width + 1.2;
     }
-    const valLines = wrapCreditLines(item.val);
-    if (valLines.length > 0) {
+    if (item.valLines.length > 0) {
       ctx.fillStyle = "rgba(222, 202, 252, 0.96)";
-      valLines.forEach((ln, lineIdx) => {
-        ctx.fillText(ln, valX, cy + lineIdx * 26);
+      item.valLines.forEach((ln, lineIdx) => {
+        ctx.fillText(ln, valX, cy + lineIdx * wrapStep);
       });
-      cy += (valLines.length - 1) * 26 + 34;
+      cy += (item.valLines.length - 1) * wrapStep + rowStep;
     } else {
-      cy += 34;
+      cy += rowStep;
     }
   });
   ctx.restore();
@@ -868,7 +929,10 @@ document.querySelectorAll(".preset-chips").forEach((group) => {
   [titleInput, "poster_title"],
   [lyricsInput, "lyrics_by"],
   [composedInput, "composed_by"],
-  [arrangedInput, "arranged_by"]
+  [arrangedInput, "arranged_by"],
+  [mixedInput, "mixed_by"],
+  [masteredInput, "mastered_by"],
+  [guitarInput, "guitar_by"]
 ].forEach(([el, key]) => {
   el.addEventListener("input", () => {
     localStorage.setItem(key, el.value);
@@ -882,7 +946,10 @@ syncPresetChips();
 [
   [chkLyrics, "use_lyrics"],
   [chkComposed, "use_composed"],
-  [chkArranged, "use_arranged"]
+  [chkArranged, "use_arranged"],
+  [chkMixed, "use_mixed"],
+  [chkMastered, "use_mastered"],
+  [chkGuitar, "use_guitar"]
 ].forEach(([chk, key]) => {
   chk.addEventListener("change", () => {
     localStorage.setItem(key, chk.checked ? "1" : "0");
